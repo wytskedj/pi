@@ -46,6 +46,11 @@ agent/env.secret
 # (the sandbox binds the repo, not its parent), so it is scratch, not harness code.
 .worktrees/
 
+# Worker artefacts stay out of the harness repo: a spec and a report belong to
+# one space under ~/.pi/state, not to the checkout they were written about.
+agent/specs/
+agent/reports/
+
 .pi/
 herdr-mods/durable/gpui-kit.d.ts
 herdr-mods/durable/jsconfig.json
