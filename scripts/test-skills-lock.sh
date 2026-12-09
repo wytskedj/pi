@@ -97,6 +97,21 @@ out=$(verify_lock 2>&1)
 rc=$?
 if [ "$rc" -eq 0 ]; then pass 'a freshly written lock verifies'; else fail 'fresh lock does not verify' "$out"; fi
 
+# ------------------------------------------------ a lock read on a CRLF machine --
+# core.autocrlf=true on Windows hands every field a trailing \r. The path then
+# matched no file, all 17 entries read "locked file is gone", and the pre-commit
+# hook refused every commit. The lock is the pin; the line ending is the
+# machine's business, so a CRLF copy must verify exactly like an LF one.
+new_root 'a lock checked out with CRLF'
+write_lock >/dev/null
+awk '{ printf "%s\r\n", $0 }' "$(lock_file)" >"$(lock_file).crlf" && mv "$(lock_file).crlf" "$(lock_file)"
+out=$(verify_lock 2>&1)
+rc=$?
+if [ "$rc" -eq 0 ]; then pass 'a CRLF lock verifies'; else fail 'a CRLF lock failed the pin' "$out"; fi
+case $out in
+*'locked file is gone'*) fail 'the trailing \r was read as part of the path' "$out" ;;
+esac
+
 # ------------------------------------------------------------ tampered skill --
 new_root 'a tampered skill'
 write_lock >/dev/null

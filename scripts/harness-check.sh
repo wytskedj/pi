@@ -337,6 +337,13 @@ check_skills_lock() {
 	# Entries first: a changed hash or a deleted file is the loud case, and the
 	# message carries the exact command that fixes it.
 	while IFS=$'\t' read -r digest commit path; do
+		# A Windows checkout with core.autocrlf=true hands every field a trailing
+		# \r, so the path stops matching a file that is right there and every
+		# entry reads "locked file is gone". Strip it here: the lock is the pin,
+		# not the line ending git decided to give this machine.
+		digest=${digest%$'\r'}
+		commit=${commit%$'\r'}
+		path=${path%$'\r'}
 		case "$path" in '' | '#'*) continue ;; esac
 		LOCKED["$path"]=$digest
 		count=$((count + 1))

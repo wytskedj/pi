@@ -1,0 +1,11 @@
+# Line endings, pinned by content, not by the machine that checked the repo out.
+#
+# agent/skills.lock is read field-by-field with IFS=$'\t'. A Windows checkout
+# with core.autocrlf=true gave every field a trailing \r, the path stopped
+# matching the file next to it, check_skills_lock reported "locked file is gone"
+# for all 17 entries, and git-hooks/harness-pre-commit refused every commit.
+# The blob is LF; this line keeps the working tree LF too.
+agent/skills.lock text eol=lf
+# The lock pins each skill file by sha256, so a CRLF checkout fails the pin just
+# as loudly: "sha256 … on disk, … in the lock" for all 17. Same cause, same fix.
+agent/skills/** text eol=lf
